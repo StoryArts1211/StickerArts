@@ -175,7 +175,7 @@
           <option value="Premium Pass (₹10/mo)">Premium Pass (₹10/mo)</option>
           <option value="VIP Pass (₹40/mo)">VIP Pass (₹40/mo)</option>
         </select>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSccz51f1H4hFuMpyp1J9EANqkFzTxsFqvErW2r9SHXeSPmCJg/viewform?usp=publish-editor"><button type="submit">Save Hold Note</button></a>
+        <button type="submit">Save Hold Note</button>
         <div class="status" id="status-msg"></div>
       </form>
     </section>
@@ -186,6 +186,7 @@
     const cards = document.querySelectorAll(".card[data-item]");
     const form = document.getElementById("hold-form");
     const statusMsg = document.getElementById("status-msg");
+    const googleFormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSccz51f1H4hFuMpyp1J9EANqkFzTxsFqvErW2r9SHXeSPmCJg/viewform?usp=publish-editor";
 
     function pickItem(itemValue, shouldScroll = true) {
       select.value = itemValue;
@@ -213,7 +214,8 @@
       e.preventDefault();
       const name = document.getElementById("student-name").value.trim();
       const item = select.value;
-      statusMsg.textContent = `Saved locally for ${name}: ${item}. Confirm payment at Saturday lunch break.`;
+      statusMsg.textContent = `Saved locally for ${name}: ${item}. Opening form...`;
+      window.open(googleFormUrl, "_blank", "noopener,noreferrer");
       form.reset();
       select.value = item;
     });
