@@ -62,7 +62,7 @@
       background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
       display: grid; gap: 12px; max-width: 540px;
     }
-    input, select, button[type="submit"] {
+    select, button[type="submit"] {
       width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem;
     }
     button[type="submit"] { background: var(--accent); color: #fff; border: none; font-weight: 700; cursor: pointer; }
@@ -107,7 +107,6 @@
           <h3>Weekly Special Edition</h3>
           <div class="price">₹10 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ piece</span></div>
           <p class="sub">Strictly 4 pieces every Saturday. Retired once sold out.</p>
-          <strong id="drop-left">4 of 4 left for Saturday</strong>
           <button type="button" class="btn accent" data-select="Weekly Special Hold (₹10)">Hold a Spot</button>
         </article>
       </div>
@@ -164,7 +163,6 @@
     <section id="reserve">
       <h2>Lunch Break Hold / Pass Inquiry</h2>
       <form class="reserve-box" id="hold-form">
-        <input type="text" id="student-name" placeholder="Your name &amp; class (e.g., Rohan, 8B)" required />
         <select id="item-choice">
           <option value="Weekly Special Hold (₹10)">Weekly Special Hold (₹10)</option>
           <option value="Glue-On Stickers (₹2/pc)">Glue-On Stickers (₹2/pc)</option>
@@ -193,10 +191,9 @@
       cards.forEach((card) => {
         card.classList.toggle("active", card.dataset.item === itemValue);
       });
-      statusMsg.textContent = `Selected: ${itemValue}. Enter your name & class below.`;
+      statusMsg.textContent = `Selected: ${itemValue}. Click below to open the form.`;
       if (shouldScroll) {
         document.getElementById("reserve").scrollIntoView({ behavior: "smooth" });
-        document.getElementById("student-name").focus();
       }
     }
 
@@ -212,12 +209,9 @@
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const name = document.getElementById("student-name").value.trim();
       const item = select.value;
-      statusMsg.textContent = `Saved locally for ${name}: ${item}. Opening form...`;
+      statusMsg.textContent = `Selected: ${item}. Opening form...`;
       window.open(googleFormUrl, "_blank", "noopener,noreferrer");
-      form.reset();
-      select.value = item;
     });
   </script>
 </body>
