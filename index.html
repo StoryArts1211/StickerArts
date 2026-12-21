@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sticker Arts — School Drops & Passes</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1d1b18;
+      --muted: #5f5a52;
+      --accent: #e05a2b;
+      --accent-soft: #fff0ea;
+      --border: #e6dfd5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky; top: 0; background: rgba(250,247,242,0.92);
+      backdrop-filter: blur(8px); border-bottom: 1px solid var(--border);
+      padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; z-index: 50;
+    }
+    .brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+    nav a { margin-left: 18px; text-decoration: none; color: var(--muted); font-weight: 500; font-size: 0.95rem; }
+    nav a:hover { color: var(--ink); }
+    .container { max-width: 1020px; margin: 0 auto; padding: 36px 24px; }
+    .hero {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      padding: 36px; display: grid; gap: 16px; margin-bottom: 36px;
+    }
+    .pill {
+      display: inline-block; width: fit-content; background: var(--accent-soft);
+      color: var(--accent); font-weight: 700; font-size: 0.85rem; padding: 6px 12px; border-radius: 999px;
+    }
+    h1 { font-size: clamp(1.9rem, 4vw, 2.8rem); line-height: 1.15; }
+    .sub { color: var(--muted); max-width: 60ch; }
+    h2 { font-size: 1.45rem; margin-bottom: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; margin-bottom: 36px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; display: flex; flex-direction: column; gap: 10px;
+      cursor: pointer; transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .card.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-soft); }
+    .card-media {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-placeholder {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 12px;
+    }
+    .price { font-size: 1.5rem; font-weight: 800; color: var(--accent); }
+    .strike { color: var(--muted); text-decoration: line-through; font-size: 0.95rem; font-weight: 500; }
+    ul { padding-left: 18px; color: var(--muted); font-size: 0.95rem; }
+    .btn {
+      margin-top: auto; display: inline-block; text-align: center; text-decoration: none;
+      background: var(--ink); color: #fff; padding: 10px 14px; border-radius: 10px; font-weight: 600;
+      border: none; cursor: pointer; font-size: 0.95rem;
+    }
+    .btn.accent { background: var(--accent); }
+    .btn:hover { opacity: 0.92; }
+    .reserve-box {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      display: grid; gap: 12px; max-width: 540px;
+    }
+    select, button[type="submit"] {
+      width: 100%; padding: 11px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.95rem;
+    }
+    button[type="submit"] { background: var(--accent); color: #fff; border: none; font-weight: 700; cursor: pointer; }
+    .status { font-size: 0.9rem; color: var(--muted); min-height: 1.2em; }
+
+    /* Modal Styles */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(29, 27, 24, 0.55);
+      backdrop-filter: blur(4px); display: none; align-items: center;
+      justify-content: center; padding: 20px; z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+      max-width: 420px; width: 100%; padding: 22px; display: grid; gap: 14px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.18);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .modal-title { font-size: 1.2rem; font-weight: 800; }
+    .close-btn {
+      background: var(--bg); border: 1px solid var(--border); color: var(--ink);
+      width: 34px; height: 34px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+    }
+    .modal-img-wrap {
+      width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden;
+      background: var(--bg); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-img-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .img-placeholder { text-align: center; color: var(--muted); padding: 20px; font-weight: 600; }
+    .modal-price { font-size: 1.25rem; font-weight: 800; color: var(--accent); }
+    .order-link-btn {
+      display: block; width: 100%; text-align: center; text-decoration: none;
+      background: var(--accent); color: #fff; padding: 12px 16px; border-radius: 12px;
+      font-weight: 700; font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Sticker Arts</div>
+    <nav>
+      <a href="#catalog">Catalog</a>
+      <a href="#bundles">Bundles</a>
+      <a href="#drop">Weekly Drop</a>
+      <a href="#passes">Passes</a>
+      <a href="#reserve">Reserve</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <span class="pill">Saturday Lunch Break Drops</span>
+      <h1>Small-batch stickers &amp; limited weekly editions.</h1>
+      <p class="sub">Pick up glue-on craft stickers, peel-off favorites, bundles, or claim one of 4 numbered Weekly Special stickers during lunch break.</p>
+    </section>
+
+    <section id="catalog">
+      <h2>Sticker Catalog</h2>
+      <div class="grid">
+        <article class="card" data-item="Glue-On Stickers (₹2/pc)">
+          <h3>Glue-On Stickers</h3>
+          <div class="price">₹2 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ piece</span></div>
+          <div class="card-media" data-media-for="Glue-On Stickers (₹2/pc)"></div>
+          <p class="sub">Non-adhesive craft stickers for journals, projects, and bulk packs.</p>
+          <button type="button" class="btn" data-select="Glue-On Stickers (₹2/pc)">View &amp; Order</button>
+        </article>
+        <article class="card" data-item="Peel-Off Stickers (₹5/pc)">
+          <h3>Peel-Off Stickers</h3>
+          <div class="price">₹5 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ piece</span></div>
+          <div class="card-media" data-media-for="Peel-Off Stickers (₹5/pc)"></div>
+          <p class="sub">Self-adhesive everyday stickers for notebooks, folders, and cases.</p>
+          <button type="button" class="btn" data-select="Peel-Off Stickers (₹5/pc)">View &amp; Order</button>
+        </article>
+        <article id="drop" class="card" data-item="Weekly Special Hold (₹10)">
+          <h3>Weekly Special Edition</h3>
+          <div class="price">₹10 <span style="font-size:0.9rem;color:var(--muted);font-weight:500;">/ piece</span></div>
+          <div class="card-media" data-media-for="Weekly Special Hold (₹10)"></div>
+          <p class="sub">Strictly 4 pieces every Saturday. Retired once sold out.</p>
+          <button type="button" class="btn accent" data-select="Weekly Special Hold (₹10)">View &amp; Order</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="bundles">
+      <h2>Starter Bundles</h2>
+      <div class="grid">
+        <article class="card" data-item="Craft Starter Bundle (₹25)">
+          <h3>Craft Starter</h3>
+          <div class="price">₹25 <span class="strike">₹30</span></div>
+          <div class="card-media" data-media-for="Craft Starter Bundle (₹25)"></div>
+          <p class="sub">15 glue-on stickers for notebooks, charts, and art projects.</p>
+          <button type="button" class="btn" data-select="Craft Starter Bundle (₹25)">View &amp; Order</button>
+        </article>
+        <article class="card" data-item="Special + Craft Bundle (₹25)">
+          <h3>Special + Craft</h3>
+          <div class="price">₹25 <span class="strike">₹30</span></div>
+          <div class="card-media" data-media-for="Special + Craft Bundle (₹25)"></div>
+          <p class="sub">1 Weekly Special (₹10) + 10 glue-on stickers (₹20 value).</p>
+          <button type="button" class="btn accent" data-select="Special + Craft Bundle (₹25)">View &amp; Order</button>
+        </article>
+        <article class="card" data-item="Glue-On Bulk Bundle (₹45)">
+          <h3>Glue-On Bulk</h3>
+          <div class="price">₹45 <span class="strike">₹50</span></div>
+          <div class="card-media" data-media-for="Glue-On Bulk Bundle (₹45)"></div>
+          <p class="sub">25 glue-on stickers for group projects and giveaways.</p>
+          <button type="button" class="btn" data-select="Glue-On Bulk Bundle (₹45)">View &amp; Order</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="passes">
+      <h2>Monthly Passes (Launch Offer)</h2>
+      <div class="grid">
+        <article class="card" data-item="Premium Pass (₹10/mo)">
+          <h3>Premium Pass</h3>
+          <div class="price">₹10/mo <span class="strike">₹20/mo</span></div>
+          <div class="card-media" data-media-for="Premium Pass (₹10/mo)"></div>
+          <ul>
+            <li>Discount on Weekly Special stickers</li>
+            <li>Priority booking on the 4 weekly pieces</li>
+          </ul>
+          <button type="button" class="btn" data-select="Premium Pass (₹10/mo)">View &amp; Order</button>
+        </article>
+        <article class="card" data-item="VIP Pass (₹40/mo)">
+          <h3>VIP Pass</h3>
+          <div class="price">₹40/mo <span class="strike">₹50/mo</span></div>
+          <div class="card-media" data-media-for="VIP Pass (₹40/mo)"></div>
+          <ul>
+            <li>1 free Weekly Special every Saturday (4/month)</li>
+            <li>Discount on regular stickers</li>
+          </ul>
+          <button type="button" class="btn accent" data-select="VIP Pass (₹40/mo)">View &amp; Order</button>
+        </article>
+      </div>
+    </section>
+
+    <section id="reserve">
+      <h2>Lunch Break Hold / Pass Inquiry</h2>
+      <form class="reserve-box" id="hold-form">
+        <select id="item-choice">
+          <option value="Weekly Special Hold (₹10)">Weekly Special Hold (₹10)</option>
+          <option value="Glue-On Stickers (₹2/pc)">Glue-On Stickers (₹2/pc)</option>
+          <option value="Peel-Off Stickers (₹5/pc)">Peel-Off Stickers (₹5/pc)</option>
+          <option value="Craft Starter Bundle (₹25)">Craft Starter Bundle (₹25)</option>
+          <option value="Special + Craft Bundle (₹25)">Special + Craft Bundle (₹25)</option>
+          <option value="Glue-On Bulk Bundle (₹45)">Glue-On Bulk Bundle (₹45)</option>
+          <option value="Premium Pass (₹10/mo)">Premium Pass (₹10/mo)</option>
+          <option value="VIP Pass (₹40/mo)">VIP Pass (₹40/mo)</option>
+        </select>
+        <button type="submit">Order Now (Opens Form)</button>
+        <div class="status" id="status-msg"></div>
+      </form>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modal-title">Sticker Preview</div>
+        <button type="button" class="close-btn" id="close-modal" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-img-wrap" id="modal-img-wrap"></div>
+      <div class="modal-price" id="modal-price"></div>
+      <a class="order-link-btn" id="modal-order-link" href="#" target="_blank" rel="noopener noreferrer">Order Now</a>
+    </div>
+  </div>
+
+  <script>
+    const select = document.getElementById("item-choice");
+    const cards = document.querySelectorAll(".card[data-item]");
+    const form = document.getElementById("hold-form");
+    const statusMsg = document.getElementById("status-msg");
+
+    const modal = document.getElementById("preview-modal");
+    const modalTitle = document.getElementById("modal-title");
+    const modalImgWrap = document.getElementById("modal-img-wrap");
+    const modalPrice = document.getElementById("modal-price");
+    const modalOrderLink = document.getElementById("modal-order-link");
+    const closeModalBtn = document.getElementById("close-modal");
+
+    const googleFormUrl = "https://docs.google.com/forms/d/e/1FAIpQLSccz51f1H4hFuMpyp1J9EANqkFzTxsFqvErW2r9SHXeSPmCJg/viewform?usp=publish-editor";
+
+    // File mapping:
+    // image 1.jpeg = Plain yellow smile (unused / backup)
+    // image 2.jpeg = Purple thumbs up -> Weekly Special Edition
+    // image 3.jpeg = Blue border big smile -> Glue-On Stickers
+    // image 4.jpg  = Exclusive VIP Pass -> VIP Pass
+    const STICKER_IMAGES = {
+      "Glue-On Stickers (₹2/pc)": {
+        title: "Glue-On Stickers",
+        price: "₹2 / piece",
+        image: "image 3.jpeg"
+      },
+      "Weekly Special Hold (₹10)": {
+        title: "Weekly Special Edition",
+        price: "₹10 / piece",
+        image: "image 2.jpeg"
+      },
+      "Peel-Off Stickers (₹5/pc)": {
+        title: "Peel-Off Stickers",
+        price: "₹5 / piece",
+        image: null
+      },
+      "Craft Starter Bundle (₹25)": {
+        title: "Craft Starter Bundle",
+        price: "₹25",
+        image: null
+      },
+      "Special + Craft Bundle (₹25)": {
+        title: "Special + Craft Bundle",
+        price: "₹25",
+        image: null
+      },
+      "Glue-On Bulk Bundle (₹45)": {
+        title: "Glue-On Bulk Bundle",
+        price: "₹45",
+        image: null
+      },
+      "Premium Pass (₹10/mo)": {
+        title: "Premium Pass",
+        price: "₹10 / month",
+        image: null
+      },
+      "VIP Pass (₹40/mo)": {
+        title: "VIP Pass",
+        price: "₹40 / month",
+        image: "image 4.jpg"
+      }
+    };
+
+    modalOrderLink.href = googleFormUrl;
+
+    function renderCardMedia() {
+      document.querySelectorAll("[data-media-for]").forEach((box) => {
+        const key = box.dataset.mediaFor;
+        const info = STICKER_IMAGES[key];
+        if (info && info.image) {
+          box.innerHTML = `<img src="${info.image}" alt="${info.title}" onerror="this.parentElement.innerHTML='<div class=&quot;card-placeholder&quot;>Picture will update soon</div>'" />`;
+        } else {
+          box.innerHTML = `<div class="card-placeholder">Picture will update soon</div>`;
+        }
+      });
+    }
+
+    function openModal(itemValue) {
+      const info = STICKER_IMAGES[itemValue] || { title: itemValue, price: "", image: null };
+      modalTitle.textContent = info.title;
+      modalPrice.textContent = info.price;
+
+      if (info.image) {
+        modalImgWrap.innerHTML = `<img src="${info.image}" alt="${info.title}" onerror="this.parentElement.innerHTML='<div class=&quot;img-placeholder&quot;>Picture will update soon</div>'" />`;
+      } else {
+        modalImgWrap.innerHTML = `<div class="img-placeholder">Picture will update soon</div>`;
+      }
+
+      modal.classList.add("open");
+    }
+
+    function closeModal() {
+      modal.classList.remove("open");
+    }
+
+    function pickItem(itemValue, shouldOpenModal = false) {
+      select.value = itemValue;
+      cards.forEach((card) => {
+        card.classList.toggle("active", card.dataset.item === itemValue);
+      });
+      statusMsg.textContent = `Selected: ${itemValue}. Click below to open the form.`;
+      if (shouldOpenModal) {
+        openModal(itemValue);
+      }
+    }
+
+    renderCardMedia();
+
+    cards.forEach((card) => {
+      card.addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-select]");
+        const value = btn ? btn.dataset.select : card.dataset.item;
+        pickItem(value, true);
+      });
+    });
+
+    select.addEventListener("change", () => pickItem(select.value, false));
+
+    closeModalBtn.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeModal();
+    });
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const item = select.value;
+      statusMsg.textContent = `Selected: ${item}. Opening form...`;
+      window.open(googleFormUrl, "_blank", "noopener,noreferrer");
+    });
+  </script>
+</body>
+</html>
